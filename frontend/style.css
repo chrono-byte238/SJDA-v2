@@ -130,6 +130,49 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: transpa
 .icon-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text); transition: transform var(--transition-fast); }
 .icon-btn:hover { transform: scale(1.1); }
 
+/* ---------- onglets Meet / Feed / Admin (page d'accueil) ---------- */
+.home-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--border);
+}
+.home-tab {
+  flex: 1;
+  padding: 14px 10px;
+  background: none;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 10px 10px 0 0;
+  margin-bottom: -2px;
+  transition: color var(--transition-fast), background var(--transition-fast);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.home-tab:hover { color: var(--text); background: var(--bg); }
+.home-tab.active { color: var(--primary); background: var(--card); box-shadow: 0 -2px 0 var(--primary); }
+.home-tab span { font-size: 0.68rem; letter-spacing: 0.3px; }
+
+/* ---------- carte Feed ---------- */
+.feed-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--card);
+  border-radius: 24px;
+  padding: 48px 28px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  margin: 0 auto;
+  animation: cardEntrance 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.feed-emoji { font-size: 4rem; line-height: 1; margin-bottom: 16px; }
+.feed-card h2 { font-family: var(--font-heading); font-size: 2rem; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+.feed-card p.muted { color: var(--muted); font-size: 1rem; line-height: 1.6; max-width: 300px; margin: 0 auto 24px; }
+
 /* ---------- deck / cartes ---------- */
 #view-discover { position: relative; overflow: hidden; }
 .deck { flex: 1; position: relative; margin: 10px 12px 4px; }

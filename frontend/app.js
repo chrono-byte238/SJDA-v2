@@ -31,13 +31,24 @@ async function api(path, options = {}) {
 
 /* ---------------- navigation ---------------- */
 
-const VIEWS = ["auth", "discover", "matches", "waiting", "kyi", "profile", "admin"];
+const VIEWS = ["auth", "discover", "matches", "waiting", "kyi", "profile", "admin", "feed"];
 
 function show(view) {
   VIEWS.forEach((v) => $("view-" + v).classList.toggle("hidden", v !== view));
-  $("navbar").classList.toggle("hidden", view === "auth" || view === "kyi");
+  $("navbar").classList.toggle("hidden", view === "auth" || view === "kyi" || view === "feed");
   document.querySelectorAll(".nav-btn").forEach((b) =>
     b.classList.toggle("active", b.dataset.view === view)
+  });
+  // Synchronisation des onglets home (Feed / Meet / Matchs / Admin)
+  const homeViewMap = {
+    feed: "tab-feed",
+    discover: "tab-meet",
+    matches: "tab-matches",
+    admin: "tab-home-admin"
+  };
+  const activeHomeTab = homeViewMap[view];
+  document.querySelectorAll(".home-tab").forEach((b) =>
+    b.classList.toggle("active", b.id === activeHomeTab)
   );
 }
 
@@ -51,6 +62,53 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
     if (v === "admin") loadAdmin();
   });
 });
+
+/* ---------------- onglets home (Feed / Meet / Matchs / Admin) ---------- */
+
+function goMeet() {
+  if (!state.token || !state.me) {
+    show("auth");
+    return;
+  }
+  show("discover");
+  loadDeck();
+}
+
+$("tab-feed").onclick = () => { show("feed"); };
+$("tab-meet").onclick = goMeet;
+$("tab-matches").onclick = () => {
+  if (!state.token || !state.me) {
+    show("auth");
+    return;
+  }
+  show("matches");
+  loadMatches();
+};
+$("tab-home-admin").onclick = () => {
+  if (!state.me || !state.me.is_admin) return;
+  show("admin");
+  loadAdmin();
+};
+
+$("btn-feed-home").onclick = () => {
+  show("auth");
+  $("tab-feed").classList.add("active");
+  $("tab-meet").classList.remove("active");
+  $("tab-matches").classList.remove("active");
+  $("tab-home-admin").classList.remove("active");
+};
+
+/* ---------------- boutons Profil en top bar ---------- */
+
+function openProfile() {
+  show("profile");
+  fillProfileForm();
+}
+
+$("btn-profile-top").onclick = openProfile;
+$("btn-profile-top-matches").onclick = openProfile;
+$("btn-profile-top-profile").onclick = openProfile;
+$("btn-profile-top-admin").onclick = openProfile;
 
 /* ---------------- auth ---------------- */
 
@@ -204,6 +262,7 @@ function applyAccessUi() {
   $("nav-discover").classList.toggle("hidden", pending);
   $("nav-matches").classList.toggle("hidden", pending);
   $("nav-admin").classList.toggle("hidden", !me.is_admin);
+  $("tab-home-admin").classList.toggle("hidden", !me.is_admin);
   if (pending) startApprovalPolling();
   else stopApprovalPolling();
 }
@@ -936,10 +995,19 @@ $("reg-hint").textContent = "Inscription libre — utilise ton adresse e-mail ha
         show(state.me.kyi_submitted ? "waiting" : "kyi");
         return;
       }
-      show("discover");
-      loadDeck();
+      show("feed");
+      // onglet home Feed actif par défaut pour les connectés aussi
+      $("tab-feed").classList.add("active");
+      $("tab-meet").classList.remove("active");
+      $("tab-matches").classList.remove("active");
+      $("tab-home-admin").classList.remove("active");
       return;
     } catch { /* token invalide -> écran auth */ }
   }
+  // Pas connecté : onglet home Feed actif par défaut (nouveaux utilisateurs)
+  $("tab-feed").classList.add("active");
+  $("tab-meet").classList.remove("active");
+  $("tab-matches").classList.remove("active");
+  $("tab-home-admin").classList.remove("active");
   show("auth");
 })();

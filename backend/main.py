@@ -72,6 +72,7 @@ class DeleteAccountIn(BaseModel):
 class SwipeIn(BaseModel):
     target_id: int
     liked: bool
+    super_like: bool = False
 
 
 class ReportIn(BaseModel):
@@ -650,14 +651,31 @@ def swipe(body: SwipeIn, user_id: int = auth.CurrentApproved):
                 }
                 log_activity(db, "match", f"Match entre {names[a]} et {names[b]}")
     if matched:
-        notify_user(body.target_id, {"type": "match", "match_id": match_id})
-        push.push_to_users(
-            [body.target_id],
-            "C'est un match ! 🎉",
-            f"{names[user_id]} et toi vous êtes likés mutuellement. "
-            "Ses réseaux sont débloqués !",
-        )
-    return {"matched": matched, "match_id": match_id}
+        if body.super_like:
+            notify_user(body.target_id, {
+                "type": "match",
+                "match_id": match_id,
+                "super_like": True,
+            })
+            push.push_to_users(
+                [body.target_id],
+                "💚 Super Like !",
+                f"{names[user_id]} t'a envoyé un Super Like. "
+                "Ses réseaux sont débloqués !",
+            )
+            log_activity(
+                db, "super_like",
+                f"💚 {names[user_id]} a envoyé un Super Like à {names[b]}"
+            )
+        else:
+            notify_user(body.target_id, {"type": "match", "match_id": match_id})
+            push.push_to_users(
+                [body.target_id],
+                "C'est un match ! 🎉",
+                f"{names[user_id]} et toi vous êtes likés mutuellement. "
+                "Ses réseaux sont débloqués !",
+            )
+    return {"matched": matched, "match_id": match_id, "super_like": body.super_like}
 
 
 def enforce_like_quota(db, user_id: int, name: str) -> None:
