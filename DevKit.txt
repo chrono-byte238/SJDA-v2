@@ -338,8 +338,21 @@ app.js est une SPA artisanale :
 
 • NAVIGATION : chaque vue est une <section id="view-X"> dans
   index.html. show("X") affiche la bonne et cache les autres. La liste
-  des vues est dans la constante VIEWS. La barre du bas (navbar) est
-  cachée sur auth et kyi.
+  des vues est dans la constante VIEWS.
+
+  • Onglets principaux (toujours visibles en haut de l'écran) :
+    Feed · Meet · Matchs · Admin (modos uniquement).
+    Le bouton Profil est accessible depuis la barre supérieure (top bar),
+    à droite du logo BC Connect.
+
+  • Vue auth (Connexion / Inscription) : affichée quand l'utilisateur
+    n'est pas connecté ou sur le parcours KYI / attente. Les onglets
+    restent visibles au-dessus de la carte auth.
+
+• ÉTAT : l'objet global `state` (token, userId, me, deck,
+  currentDetail, ws, timers). Le jeton vit dans localStorage
+  (bc_token). api() ajoute le Bearer automatiquement et déconnecte
+  sur 401.
 
 • ÉTAT : l'objet global `state` (token, userId, me, deck,
   currentDetail, ws, timers). Le jeton vit dans localStorage
@@ -349,14 +362,25 @@ app.js est une SPA artisanale :
 • SWIPE : renderDeck() affiche au plus 3 cartes empilées (la première
   de state.deck au-dessus). attachDrag() gère le glissement au
   pointeur : translation + rotation + opacité des tampons LIKE/NOPE.
-  Relâcher au-delà de ±100 px déclenche swipeTop(liked). Un TAP
-  (mouvement < 8 px) change de photo (moitié droite = suivante,
-  moitié gauche = précédente) — carrousel façon Tinder avec les
-  barres de progression (.photo-dots). La pile se recharge en
+  Relâcher au-delà de ±100 px déclenche swipeTop(liked) — « like » ou
+  « pass ». Relâcher au-delà de -100 px sur l'axe vertical déclenche
+  swipeTop("super") : un Super Like qui notifie l'autre utilisateur en
+  priorité. Un TAP (mouvement < 8 px) change de photo (moitié droite =
+  suivante, moitié gauche = précédente) — carrousel façon Tinder avec
+  les barres de progression (.photo-dots). La pile se recharge en
   arrière-plan quand il reste ≤ 2 cartes.
+
+  • Barre de progression : s'affiche pendant le drag, se remplit
+    proportionnellement au seuil (verte LIKE, rouge PASS, or SUPER LIKE).
+  • Rebond physique : quand le drag ne dépasse pas le seuil, la carte
+    revient au centre avec une animation spring.
+  • Rewind animé : la carte réinsérée après un rewind apparaît avec une
+    animation pop.
 
 • Si /api/swipe échoue (quota, invisible), la carte est REMISE dans
   la pile (state.deck.unshift) — ne casse pas ce mécanisme.
+  Le champ `super_like` est envoyé dans le corps de la requête
+  `/api/swipe` quand c'est un Super Like.
 
 • PWA : sw.js met la coquille en cache (network-first, fallback
   cache). ⚠ RÈGLE D'OR : à CHAQUE modification de style.css, app.js

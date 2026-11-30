@@ -4,7 +4,9 @@ Une PWA (application web installable sur téléphone) pour connecter les étudia
 
 ## Fonctionnalités
 
-- 🌿 **Découverte façon swipe** : glisse à droite pour liker, à gauche pour passer, ↺ pour annuler ton dernier swipe. Jusqu'à **6 photos par profil**, avec carrousel sur la carte (tap gauche/droite pour changer de photo)
+- 🌿 **Meet** : glisse à droite pour liker, à gauche pour passer, ↺ pour annuler ton dernier swipe, ou swipe vers le haut pour envoyer un **Super Like**. Jusqu'à **6 photos par profil**, avec carrousel sur la carte (tap gauche/droite pour changer de photo)
+- 📰 **Feed** : fil d'activité du campus (en construction)
+- 💚 **Matchs** : tes matchs mutuels avec réseaux sociaux débloqués
 - ⚙️ **Filtres de découverte** : par âge (min/max) et par filière/classe
 - 💚 **Match** quand deux personnes se likent mutuellement
 - 💛 **Économie des likes** : quota quotidien (15 par défaut, `BC_DAILY_LIKES`) ; s'acharner au-delà du quota accumule des strikes et finit en **suspension automatique pour spam** (`BC_SPAM_STRIKES_BAN`, 30 par défaut), avec alerte aux modos
@@ -21,6 +23,19 @@ Une PWA (application web installable sur téléphone) pour connecter les étudia
 - 🎨 **Charte graphique IUT-FV** : vert principal #007A3D, vert profond #004D2A, or #F5B800, bleu institutionnel #004A99
 - 📱 **PWA** : installable sur l'écran d'accueil, fonctionne sur tous les téléphones
 - 🛡️ **Modération en temps réel** : tableau de bord admin avec statistiques, fil d'activité en direct, demandes d'inscription, signalements et bannissement
+
+## Navigation
+
+L'app s'articule autour de quatre onglets principaux (toujours visibles en haut de l'écran une fois connecté) :
+
+| Onglet | Rôle | Visibilité |
+|--------|------|------------|
+| **Feed** | Fil d'activité du campus (par défaut au lancement) | Toujours |
+| **Meet** | Découverte façon swipe et Super Like | Toujours |
+| **Matchs** | Matchs mutuels et réseaux sociaux débloqués | Toujours |
+| **Admin** | Tableau de bord de modération | Uniquement pour les modos (`BC_ADMIN_EMAILS`) |
+
+Le bouton **Profil** est accessible en permanence depuis la barre supérieure (top bar), à droite du logo BC Connect. Il ouvre les options de ton propre profil.
 
 ## Lancer en local
 
