@@ -15,14 +15,6 @@
 </head>
 <body>
   <div id="app">
-    <!-- Onglets principaux (toujours visibles) -->
-    <div class="home-tabs">
-      <button id="tab-feed" class="home-tab active">📰<span>Feed</span></button>
-      <button id="tab-meet" class="home-tab">🌿<span>Meet</span></button>
-      <button id="tab-matches" class="home-tab">💚<span>Matchs</span></button>
-      <button id="tab-home-admin" class="home-tab hidden">🛡️<span>Admin</span></button>
-    </div>
-
     <!-- ================= AUTH ================= -->
     <section id="view-auth" class="view">
       <div class="auth-card">
@@ -69,23 +61,11 @@
       </div>
     </section>
 
-    <!-- ================= FEED (EN CONSTRUCTION) ================= -->
-    <section id="view-feed" class="view hidden">
-      <div class="feed-card">
-        <div class="feed-emoji">🚧</div>
-        <h2>Feed</h2>
-        <p class="muted">Cette page est en construction.</p>
-        <p class="muted">Reviens bientôt pour découvrir le fil d'activité du campus.</p>
-        <button id="btn-feed-home" class="btn-ghost">Retour à l'accueil</button>
-      </div>
-    </section>
-
-    <!-- ================= SWIPE (MEET) ================= -->
+    <!-- ================= SWIPE ================= -->
     <section id="view-discover" class="view hidden">
       <header class="topbar brand-bar">
         <h1 class="brand">BC Connect</h1>
         <div class="topbar-actions">
-          <button id="btn-profile-top" class="icon-btn" title="Mon profil">👤</button>
           <button id="btn-push" class="icon-btn hidden" title="Activer les notifications">🔔</button>
           <button id="btn-filters" class="icon-btn" title="Filtres">⚙️</button>
         </div>
@@ -110,12 +90,7 @@
 
     <!-- ================= MATCHS ================= -->
     <section id="view-matches" class="view hidden">
-      <header class="topbar brand-bar">
-        <h1 class="brand">BC Connect</h1>
-        <div class="topbar-actions">
-          <button id="btn-profile-top-matches" class="icon-btn" title="Mon profil">👤</button>
-        </div>
-      </header>
+      <header class="topbar brand-bar"><h1 class="brand">BC Connect</h1></header>
       <div id="new-matches-wrap" class="new-matches-wrap hidden">
         <h3 class="section-label">Nouveaux matchs</h3>
         <div id="new-matches" class="new-matches"></div>
@@ -170,12 +145,7 @@
 
     <!-- ================= PROFIL ================= -->
     <section id="view-profile" class="view hidden">
-      <header class="topbar">
-        <h2>Mon profil</h2>
-        <div class="topbar-actions">
-          <button id="btn-profile-top-profile" class="icon-btn" title="Options de profil">👤</button>
-        </div>
-      </header>
+      <header class="topbar"><h2>Mon profil</h2></header>
       <form id="form-profile" class="profile-form">
         <div>
           <div class="label-line">Mes photos <span class="muted">(jusqu'à 6, la 1ère est la principale)</span></div>
@@ -247,12 +217,7 @@
 
     <!-- ================= ADMIN ================= -->
     <section id="view-admin" class="view hidden">
-      <header class="topbar">
-        <h2>🛡️ Administration BC Connect</h2>
-        <div class="topbar-actions">
-          <button id="btn-profile-top-admin" class="icon-btn" title="Mon profil">👤</button>
-        </div>
-      </header>
+      <header class="topbar"><h2>🛡️ Administration BC Connect</h2></header>
       <div class="admin-body">
         <div id="admin-stats" class="stats-grid"></div>
 
@@ -270,11 +235,12 @@
       </div>
     </section>
 
-    <!-- ================= NAV (bottom) ================= -->
+    <!-- ================= NAV ================= -->
     <nav id="navbar" class="navbar hidden">
       <button data-view="waiting" class="nav-btn hidden" id="nav-waiting">⏳<span>Attente</span></button>
-      <button data-view="discover" class="nav-btn active" id="nav-discover">🌿<span>Meet</span></button>
+      <button data-view="discover" class="nav-btn active" id="nav-discover">🌿<span>Découvrir</span></button>
       <button data-view="matches" class="nav-btn" id="nav-matches">💚<span>Matchs</span></button>
+      <button data-view="profile" class="nav-btn">👤<span>Profil</span></button>
       <button data-view="admin" class="nav-btn hidden" id="nav-admin">🛡️<span>Admin</span></button>
     </nav>
 
