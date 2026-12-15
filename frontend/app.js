@@ -436,6 +436,7 @@ function makeCard(p) {
     ${dots}
     <div class="stamp like">LIKE</div>
     <div class="stamp pass">NOPE</div>
+    <div class="stamp super">SUPER LIKE</div>
     <div class="card-info">
       <h3>${escapeHtml(p.name)}${age}</h3>
       <div class="card-sub">${escapeHtml(p.classe || "")}</div>
@@ -471,13 +472,50 @@ function attachDrag() {
   card.dataset.dragBound = "1";
   let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false;
 
+  // Barre de progression
+  let progressBar = card.querySelector(".swipe-progress");
+  if (!progressBar) {
+    progressBar = document.createElement("div");
+    progressBar.className = "swipe-progress";
+    const fill = document.createElement("div");
+    fill.className = "swipe-progress-fill";
+    progressBar.appendChild(fill);
+    card.prepend(progressBar);
+  }
+  const fill = progressBar.querySelector(".swipe-progress-fill");
+
+  const setProgress = (x, y) => {
+    const absX = Math.abs(x);
+    const absY = Math.abs(y);
+    const isSuper = y < -40;
+    const isSide = absX > 40;
+
+    fill.className = "swipe-progress-fill";
+    if (isSuper) fill.classList.add("super");
+    else if (x > 0) fill.classList.add("like");
+    else if (x < 0) fill.classList.add("pass");
+
+    const progress = isSuper
+      ? Math.min(absY / 100, 1)
+      : Math.min(absX / 100, 1);
+    fill.style.width = `${progress * 100}%`;
+
+    card.classList.toggle("dragging-up", y < -30);
+    card.classList.toggle("dragging-down", y > 30);
+    card.classList.toggle("dragging-left", x < -30);
+    card.classList.toggle("dragging-right", x > 30);
+  };
+
   const onDown = (e) => {
     dragging = true;
     startX = (e.touches ? e.touches[0] : e).clientX;
     startY = (e.touches ? e.touches[0] : e).clientY;
+    dx = 0; dy = 0;
     card.style.transition = "none";
     card.classList.add("dragging");
+    setProgress(0, 0);
   };
+
   const onMove = (e) => {
     if (!dragging) return;
     const x = (e.touches ? e.touches[0] : e).clientX;
@@ -485,26 +523,43 @@ function attachDrag() {
     dx = x - startX;
     dy = y - startY;
     card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 18}deg)`;
+
     card.querySelector(".stamp.like").style.opacity = Math.max(0, dx / 90);
     card.querySelector(".stamp.pass").style.opacity = Math.max(0, -dx / 90);
+    card.querySelector(".stamp.super").style.opacity = Math.max(0, -dy / 90);
+
+    setProgress(dx, dy);
   };
+
   const onUp = (e) => {
     if (!dragging) return;
     dragging = false;
-    card.classList.remove("dragging");
-    if (dx > 100) swipeTop(true);
-    else if (dx < -100) swipeTop(false);
-    else {
-      // tap (presque pas de mouvement) : change de photo façon Tinder
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && e) {
-        const rect = card.getBoundingClientRect();
-        const x = (e.changedTouches ? e.changedTouches[0] : e).clientX;
-        cycleCardPhoto(card, x - rect.left > rect.width / 2);
-      }
-      card.style.transition = "transform 0.25s";
-      card.style.transform = "";
-      card.querySelectorAll(".stamp").forEach((s) => (s.style.opacity = 0));
+    card.classList.remove("dragging", "dragging-up", "dragging-down", "dragging-left", "dragging-right");
+
+    // Super Like : swipe vers le haut
+    if (dy < -100) {
+      swipeTop("super");
+      return;
     }
+    // Like / Pass
+    if (dx > 100) {
+      swipeTop("like");
+      return;
+    }
+    if (dx < -100) {
+      swipeTop("pass");
+      return;
+    }
+
+    // Rebond physique (spring) : remise en place animée
+    card.style.transition = "transform 0.35s cubic-bezier(0.68, -0.55, 0.27, 1.55)";
+    card.style.transform = "";
+    card.querySelectorAll(".stamp").forEach((s) => (s.style.opacity = 0));
+    fill.style.width = "0%";
+
+    card.classList.add("bounce-back");
+    setTimeout(() => card.classList.remove("bounce-back"), 350);
+
     dx = 0; dy = 0;
   };
 
@@ -513,17 +568,34 @@ function attachDrag() {
   window.addEventListener("pointerup", onUp);
 }
 
-async function swipeTop(liked) {
+async function swipeTop(type) {
   const card = topCard();
   if (!card) return;
   const targetId = Number(card.dataset.userId);
-  card.style.transition = "transform 0.35s ease-in";
-  card.style.transform = `translate(${liked ? "120vw" : "-120vw"}, -30px) rotate(${liked ? 20 : -20}deg)`;
+
+  let liked = false;
+  let transform = "";
+  let isSuper = false;
+
+  if (type === "super") {
+    liked = true;
+    isSuper = true;
+    transform = `translate(0, -120vh) rotate(0deg)`;
+    card.style.boxShadow = "0 20px 60px rgba(245,184,0,0.4)";
+  } else if (type === "like") {
+    liked = true;
+    transform = `translate(120vw, -30px) rotate(20deg)`;
+  } else if (type === "pass") {
+    liked = false;
+    transform = `translate(-120vw, -30px) rotate(-20deg)`;
+  }
+
+  card.style.transition = "transform 0.35s ease-in, box-shadow 0.35s ease";
+  card.style.transform = transform;
   setTimeout(() => card.remove(), 300);
 
   const swiped = state.deck.shift();
   if (state.deck.length <= 2) {
-    // recharge en arrière-plan quand la pile baisse
     api("/discover" + filterQuery()).then((more) => {
       const known = new Set(state.deck.map((p) => p.user_id));
       more.forEach((p) => { if (!known.has(p.user_id) && p.user_id !== swiped.user_id) state.deck.push(p); });
@@ -536,9 +608,9 @@ async function swipeTop(liked) {
   try {
     const res = await api("/swipe", {
       method: "POST",
-      json: { target_id: targetId, liked },
+      json: { target_id: targetId, liked, super_like: isSuper },
     });
-    if (res.matched) showMatchPopup(swiped, res.match_id);
+    if (res.matched) showMatchPopup(swiped, res.match_id, isSuper);
   } catch (err) {
     // quota de likes atteint ou mode invisible : on rend la carte
     state.deck.unshift(swiped);
@@ -547,33 +619,50 @@ async function swipeTop(liked) {
   }
 }
 
-$("btn-like").onclick = () => swipeTop(true);
-$("btn-pass").onclick = () => swipeTop(false);
+$("btn-like").onclick = () => swipeTop("like");
+$("btn-pass").onclick = () => swipeTop("pass");
 
 $("btn-rewind").onclick = async () => {
   try {
     const res = await api("/rewind", { method: "POST" });
     state.deck.unshift(res.profile);
     renderDeck();
+    // Animation rewind sur la première carte
+    setTimeout(() => {
+      const card = topCard();
+      if (card) {
+        card.classList.add("rewind-anim");
+        setTimeout(() => card.classList.remove("rewind-anim"), 350);
+      }
+    }, 50);
   } catch { /* rien à annuler */ }
 };
 
-function showMatchPopup(profile, matchId) {
+function showMatchPopup(profile, matchId, isSuper = false) {
   $("match-popup-text").textContent =
-    `${profile.name} et toi vous êtes likés mutuellement. Ses réseaux sont débloqués !`;
+    isSuper
+      ? `Super Like ! ${profile.name} a été notifié·e en priorité. Ses réseaux sont débloqués !`
+      : `${profile.name} et toi vous êtes likés mutuellement. Ses réseaux sont débloqués !`;
   $("match-avatars").innerHTML =
     avatarHtml(state.me || {}, "avatar") + avatarHtml(profile, "avatar");
+  if (isSuper) {
+    $("match-popup").classList.add("super-match");
+  }
   $("match-popup").classList.remove("hidden");
   // Force reflow pour relancer l'animation
   void $("match-popup").offsetWidth;
   $("btn-match-socials").onclick = async () => {
     $("match-popup").classList.add("hidden");
+    $("match-popup").classList.remove("super-match");
     // recharge le match : les réseaux ne sont exposés qu'après le match
     const matches = await api("/matches");
     const m = matches.find((x) => x.match_id === matchId);
     if (m) openMatchDetail(m);
   };
-  $("btn-match-close").onclick = () => $("match-popup").classList.add("hidden");
+  $("btn-match-close").onclick = () => {
+    $("match-popup").classList.add("hidden");
+    $("match-popup").classList.remove("super-match");
+  };
 }
 
 /* ---------------- matchs ---------------- */

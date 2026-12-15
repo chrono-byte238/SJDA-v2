@@ -72,6 +72,7 @@ class DeleteAccountIn(BaseModel):
 class SwipeIn(BaseModel):
     target_id: int
     liked: bool
+    super_like: bool = False
 
 
 class ReportIn(BaseModel):
